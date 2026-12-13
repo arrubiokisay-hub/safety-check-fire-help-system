@@ -106,13 +106,13 @@
             background: transparent;
             border: none;
             color: #111;
-            font-size: 14px;
+            font-size: 15px;
             font-weight: 800;
             cursor: pointer;
             display: flex;
             align-items: center;
             gap: 12px;
-            padding: 8px 0;
+            padding: 0;
             width: 100%;
             text-align: left;
         }
@@ -646,11 +646,11 @@
             </ul>
         </div>
 
-        <div style="padding: 15px 22px;">
+        <div style="padding: 20px 22px; border-top: 1px solid #c5c5c5;">
             <form action="{{ route('logout') }}" method="POST">
                 @csrf
                 <button type="submit" class="logout-btn">
-                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <svg style="width: 18px; height: 18px; fill: currentColor; flex-shrink: 0;" viewBox="0 0 24 24"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg>
                     <span>Log Out</span>
                 </button>
             </form>
@@ -705,7 +705,6 @@
                         $mediaItems[] = asset('storage/' . ltrim($report->video_path, '/'));
                     }
 
-                    // Build history entries (uses $report->histories if provided by controller, otherwise builds from timestamps/status)
                     $historyEntries = [];
                     if (isset($report->histories) && count($report->histories) > 0) {
                         foreach ($report->histories as $h) {
@@ -891,19 +890,17 @@
 
         function openReportModal(data) {
             document.getElementById('modalReportTitle').textContent = `${data.id} — Details & History`;
-            document.getElementById('modalReportType').textContent = data.type;
-            document.getElementById('modalReportStatus').textContent = data.status;
-            document.getElementById('modalReportSubmitted').textContent = data.submitted_at;
-            document.getElementById('modalReportLocation').textContent = data.location;
-            document.getElementById('modalReportDetails').textContent = data.details;
+            document.getElementById('modalReportType').textContent = data.type || '—';
+            document.getElementById('modalReportStatus').textContent = data.status || '—';
+            document.getElementById('modalReportSubmitted').textContent = data.submitted_at || '—';
+            document.getElementById('modalReportLocation').textContent = data.location || '—';
+            document.getElementById('modalReportDetails').textContent = data.details || 'No additional details provided.';
 
-            // Render media
             const mediaSection = document.getElementById('modalMediaSection');
             const mediaGrid = document.getElementById('modalMediaGrid');
             mediaGrid.innerHTML = '';
 
             if (Array.isArray(data.media) && data.media.length > 0) {
-                mediaSection.style.display = 'block';
                 data.media.forEach(url => {
                     const cleanUrl = String(url);
                     const isVideo = /\.(mp4|mov|webm)(\?.*)?$/i.test(cleanUrl);
@@ -911,33 +908,33 @@
                     item.className = 'report-media-item';
                     item.innerHTML = isVideo
                         ? `<video controls preload="metadata"><source src="${escapeHtml(cleanUrl)}"></video>`
-                        : `<img src="${escapeHtml(cleanUrl)}" alt="Attachment">`;
+                        : `<img src="${escapeHtml(cleanUrl)}" alt="Report Attachment">`;
                     mediaGrid.appendChild(item);
                 });
+                mediaSection.style.display = '';
             } else {
                 mediaSection.style.display = 'none';
             }
 
-            // Render history timeline
             const timeline = document.getElementById('modalHistoryTimeline');
             timeline.innerHTML = '';
 
-            const entries = Array.isArray(data.history) && data.history.length > 0
-                ? data.history
-                : [{ title: 'Report Submitted', time: data.submitted_at, note: data.details }];
-
-            entries.forEach(entry => {
-                const el = document.createElement('div');
-                el.className = 'history-entry';
-                el.innerHTML = `
-                    <div class="history-entry-top">
-                        <span class="history-entry-title">${escapeHtml(entry.title)}</span>
-                        <span class="history-entry-time">${escapeHtml(entry.time)}</span>
-                    </div>
-                    <p class="history-entry-note">${escapeHtml(entry.note)}</p>
-                `;
-                timeline.appendChild(el);
-            });
+            if (Array.isArray(data.history) && data.history.length > 0) {
+                data.history.forEach(entry => {
+                    const el = document.createElement('div');
+                    el.className = 'history-entry';
+                    el.innerHTML = `
+                        <div class="history-entry-top">
+                            <span class="history-entry-title">${escapeHtml(entry.title)}</span>
+                            <span class="history-entry-time">${escapeHtml(entry.time)}</span>
+                        </div>
+                        <p class="history-entry-note">${escapeHtml(entry.note)}</p>
+                    `;
+                    timeline.appendChild(el);
+                });
+            } else {
+                timeline.innerHTML = `<p class="history-entry-note">No history logs recorded for this report.</p>`;
+            }
 
             document.getElementById('reportDetailModal').style.display = 'flex';
         }

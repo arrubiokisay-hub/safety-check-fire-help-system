@@ -6,22 +6,25 @@
     <title>Admin Sign Up - Safety Check & Fire-Help System</title>
     <style>
         * {
-            box-sizing: border-box;
             margin: 0;
             padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
         }
 
         body {
-            font-family: 'Courier New', Courier, monospace;
+            background-image: url('{{ asset('images/background.jpg') }}');
+            background-size: cover;
+            background-position: center bottom;
+            background-repeat: no-repeat;
             min-height: 100vh;
             display: flex;
             justify-content: center;
             align-items: center;
-            background: url('{{ asset('images/background.jpg') }}') no-repeat center bottom / cover;
             position: relative;
+            padding: 20px 20px 40px;
         }
 
-        
         body::before {
             content: '';
             position: fixed;
@@ -34,7 +37,6 @@
             z-index: 0;
         }
 
-        
         .btn-close {
             position: absolute !important;
             top: 20px !important;
@@ -59,7 +61,6 @@
             background-color: #1a1a1a !important;
         }
 
-        
         .signup-card {
             width: 100%;
             max-width: 520px;
@@ -68,53 +69,48 @@
             z-index: 1;
         }
 
-        
         .logo-wrapper {
-            margin-bottom: 10px;
+            margin-bottom: 12px;
         }
 
         .logo-icon {
-            width: 60px;
-            height: 60px;
+            width: 64px;
+            height: 64px;
             border-radius: 50%;
-            object-fit: cover;
             margin: 0 auto;
             background: #e63900;
             display: flex;
             align-items: center;
             justify-content: center;
+            overflow: hidden;
         }
 
-        
         .system-title {
-            font-family: Georgia, serif;
-            font-size: 18px;
+            font-size: 20px;
             font-weight: bold;
             color: #1a1a1a;
-            margin-bottom: 15px;
+            margin-bottom: 16px;
         }
 
         .section-heading {
-            font-size: 15px;
+            font-size: 18px;
             font-weight: bold;
             letter-spacing: 2px;
             color: #1a1a1a;
             margin-bottom: 20px;
         }
 
-        
         .form-group {
-            margin-bottom: 12px;
+            margin-bottom: 14px;
         }
 
         .form-input {
             width: 100%;
-            padding: 12px 20px;
+            padding: 13px 20px;
             border-radius: 25px;
             border: none;
-            background-color: #dedede;
-            font-family: 'Courier New', Courier, monospace;
-            font-size: 14px;
+            background-color: rgba(224, 224, 224, 0.92);
+            font-size: 15px;
             color: #333333;
             outline: none;
         }
@@ -123,61 +119,58 @@
             color: #555555;
         }
 
-        
         .error-box {
             background: #fce8e6;
             color: #b02020;
-            padding: 8px;
+            padding: 10px 12px;
             border-radius: 8px;
-            margin-bottom: 12px;
-            font-size: 13px;
+            margin-bottom: 14px;
+            font-size: 14px;
+            text-align: center;
         }
 
-        
         .btn-submit {
-            background-color: #d24d4d;
+            display: inline-block;
+            min-width: 160px;
+            background-color: #cc2222;
             color: #ffffff;
             border: none;
-            padding: 8px 35px;
+            padding: 10px 40px;
             border-radius: 20px;
-            font-family: Georgia, serif;
-            font-size: 14px;
+            font-size: 15px;
+            font-weight: bold;
             cursor: pointer;
-            margin-top: 5px;
-            box-shadow: 0 3px 5px rgba(0,0,0,0.3);
+            margin-top: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
             transition: background-color 0.2s;
         }
 
         .btn-submit:hover {
-            background-color: #b83d3d;
+            background-color: #aa1111;
         }
     </style>
 </head>
 <body>
 
-   
     <a href="{{ route('admin.login') }}" class="btn-close" title="Close">&#x2715;</a>
 
     <div class="signup-card">
-        
         <div class="logo-wrapper">
             <div class="logo-icon">
-                <img src="{{ asset('images/logo.png') }}" alt="Fire System Logo" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">
+                <img src="{{ asset('images/logo.png') }}" alt="Fire System Logo" style="width: 100%; height: 100%; object-fit: cover;">
             </div>
         </div>
 
         <h1 class="system-title">Web-Based Safety Check and Fire-Help Request System</h1>
-        
+
         <h2 class="section-heading">SIGN UP HERE</h2>
 
-        
         @if($errors->any())
             <div class="error-box">
                 {{ $errors->first() }}
             </div>
         @endif
 
-        
         <form action="{{ route('admin.register.submit') }}" method="POST">
             @csrf
             <div class="form-group">
@@ -191,7 +184,7 @@
             <div class="form-group">
                 <input type="text" name="phone" class="form-input" placeholder="Phone Number:" value="{{ old('phone') }}" required>
             </div>
-            
+
             <div class="form-group">
                 <input type="password" name="password" class="form-input" placeholder="New Password:" required>
             </div>

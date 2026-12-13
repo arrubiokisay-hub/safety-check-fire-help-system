@@ -15,15 +15,15 @@
         body {
             background-image: url('{{ asset('images/background.jpg') }}');
             background-size: cover;
-            background-position: center;
+            background-position: center bottom;
             background-repeat: no-repeat;
             min-height: 100vh;
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-content: flex-start;
+            justify-content: center;
             position: relative;
-            padding-bottom: 40px;
+            padding: 20px 20px 40px;
         }
 
         body::before {
@@ -38,10 +38,36 @@
             z-index: 0;
         }
 
-        .logo-placeholder {
-            margin-top: 40px;
-            margin-bottom: 15px;
+        .btn-top-right {
+            position: absolute !important;
+            top: 20px !important;
+            right: 25px !important;
+            background-color: #a36b6b !important;
+            color: #ffffff !important;
+            padding: 8px 18px !important;
+            border-radius: 8px !important;
+            text-decoration: none !important;
+            font-size: 14px !important;
+            font-weight: bold !important;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            transition: background-color 0.2s;
+            z-index: 9999;
+        }
+
+        .btn-top-right:hover {
+            background-color: #8c5858 !important;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 520px;
+            text-align: center;
+            padding: 20px;
             z-index: 1;
+        }
+
+        .logo-wrapper {
+            margin-bottom: 15px;
         }
 
         .logo-icon {
@@ -52,123 +78,123 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            color: white;
-            font-size: 35px;
             margin: 0 auto;
+            overflow: hidden;
         }
 
         .system-title {
-            text-align: center;
-            font-size: 22px;
+            font-size: 20px;
             font-weight: bold;
-            color: #222;
-            margin-bottom: 40px;
-            z-index: 1;
-            padding: 0 20px;
+            color: #1a1a1a;
+            margin-bottom: 25px;
+            white-space: nowrap;
         }
 
-        .login-container {
-            width: 100%;
-            max-width: 420px;
-            z-index: 1;
-            padding: 0 20px;
+        @media (max-width: 640px) {
+            .system-title {
+                font-size: 17px;
+                white-space: normal;
+            }
         }
 
-        .login-heading {
-            text-align: center;
-            font-size: 26px;
+        .section-heading {
+            font-size: 24px;
             font-weight: bold;
             letter-spacing: 3px;
             margin-bottom: 25px;
-            color: #000;
+            color: #000000;
         }
 
         .form-group {
-            margin-bottom: 18px;
+            margin-bottom: 15px;
         }
 
         .form-input {
             width: 100%;
             padding: 14px 20px;
-            background: rgba(224, 224, 224, 0.9);
-            border: none;
+            background: rgba(224, 224, 224, 0.94);
+            border: 1px solid rgba(0, 0, 0, 0.08);
             border-radius: 25px;
-            font-size: 16px;
-            color: #333;
+            font-size: 15px;
+            color: #333333;
             outline: none;
         }
 
         .form-input::placeholder {
-            color: #777;
+            color: #666666;
+        }
+
+        .error-box {
+            background: #fce8e6;
+            color: #b02020;
+            padding: 10px 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 14px;
+            text-align: center;
         }
 
         .submit-btn {
-            display: block;
-            width: 160px;
-            padding: 10px;
+            display: inline-block;
+            min-width: 160px;
+            padding: 10px 45px;
             background: #cc2222;
-            color: white;
+            color: #ffffff;
             border: none;
             border-radius: 20px;
-            font-size: 16px;
+            font-size: 15px;
+            font-weight: bold;
             cursor: pointer;
-            margin: 15px auto 25px;
-            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.2);
+            margin-top: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+            transition: background-color 0.2s;
         }
 
         .submit-btn:hover {
             background: #aa1111;
         }
 
-        .signup-text {
-            text-align: center;
-            font-size: 15px;
-            color: #333;
-            margin-bottom: 12px;
+        .signup-prompt {
+            margin-top: 25px;
+            font-size: 14px;
+            color: #222222;
         }
 
         .signup-link {
-            display: block;
-            width: 160px;
-            padding: 8px;
+            display: inline-block;
+            margin-top: 10px;
+            min-width: 160px;
+            padding: 8px 30px;
             background: #cc2222;
-            color: white;
+            color: #ffffff;
             text-align: center;
             text-decoration: none;
             border-radius: 20px;
-            font-size: 15px;
-            margin: 0 auto;
-            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.2);
+            font-size: 14px;
+            font-weight: bold;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+            transition: background-color 0.2s;
         }
 
         .signup-link:hover {
             background: #aa1111;
         }
-
-        .error-box {
-            background: #fce8e6;
-            color: #b02020;
-            padding: 12px;
-            border-radius: 8px;
-            margin-bottom: 20px;
-            text-align: center;
-        }
     </style>
 </head>
 <body>
 
-    <a href="{{ route('admin.login') }}" style="position: absolute !important; top: 20px !important; right: 25px !important; background-color: #a36b6b !important; color: #ffffff !important; padding: 8px 18px !important; border-radius: 8px !important; text-decoration: none !important; font-size: 14px !important; font-weight: bold !important; box-shadow: 0 2px 4px rgba(0,0,0,0.2); z-index: 9999; display: inline-block;">Go to Admin</a>
+    <a href="{{ route('admin.login') }}" class="btn-top-right">Go to Admin</a>
 
-    <div class="logo-placeholder">
-        <div class="logo-icon">
-            <img src="{{ asset('images/logo.png') }}" alt="System Logo" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">
+    <div class="login-card">
+        <div class="logo-wrapper">
+            <div class="logo-icon">
+                <img src="{{ asset('images/logo.png') }}" alt="System Logo" style="width: 100%; height: 100%; object-fit: cover;">
+            </div>
         </div>
-    </div>
 
-    <h1 class="system-title">Web-Based Safety Check and Fire-Help Request System</h1>
+        <h1 class="system-title">Web-Based Safety Check and Fire-Help Request System</h1>
 
-    <div class="login-container">
-        <h2 class="login-heading">LOG IN</h2>
+        <h2 class="section-heading">LOG IN</h2>
 
         @if($errors->any())
             <div class="error-box">
@@ -182,14 +208,10 @@
             <div class="form-group">
                 <input
                     type="text"
-                    name="phone"
+                    name="login"
                     class="form-input"
-                    placeholder="Phone Number (09XXXXXXXXX)"
-                    value="{{ old('phone') }}"
-                    inputmode="numeric"
-                    pattern="09[0-9]{9}"
-                    maxlength="11"
-                    oninput="this.value = this.value.replace(/\D/g, '').slice(0, 11)"
+                    placeholder="Phone Number or Email"
+                    value="{{ old('login') }}"
                     required
                 >
             </div>
@@ -207,8 +229,10 @@
             <button type="submit" class="submit-btn">Submit</button>
         </form>
 
-        <p class="signup-text">Don't have an account yet?</p>
-        <a href="{{ route('register') }}" class="signup-link">Sign up here!</a>
+        <div class="signup-prompt">
+            <p>Don't have an account yet?</p>
+            <a href="{{ route('register') }}" class="signup-link">Sign up here!</a>
+        </div>
     </div>
 
 </body>

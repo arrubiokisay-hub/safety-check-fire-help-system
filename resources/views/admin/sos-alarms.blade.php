@@ -93,7 +93,10 @@
             <form action="{{ route('logout') }}" method="POST">
                 @csrf
                 <button type="submit" class="logout-btn">
-                    🚪 Log Out
+                    <svg style="width: 20px; height: 20px; flex-shrink: 0;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+                    </svg>
+                    Log Out
                 </button>
             </form>
         </div>
@@ -375,17 +378,17 @@
                             body: body.toString()
                         });
                         if (!res.ok) {
-    const errText = await res.text();
-    let errMsg = `HTTP ${res.status}`;
-    try {
-        const parsed = JSON.parse(errText);
-        errMsg = parsed.message || errMsg;
-    } catch (_) {
-        if (errText) errMsg += `: ${errText.slice(0, 160)}`;
-    }
-    alert(`Failed to save call status: ${errMsg}`);
-    return;
-}
+                            const errText = await res.text();
+                            let errMsg = `HTTP ${res.status}`;
+                            try {
+                                const parsed = JSON.parse(errText);
+                                errMsg = parsed.message || errMsg;
+                            } catch (_) {
+                                if (errText) errMsg += `: ${errText.slice(0, 160)}`;
+                            }
+                            alert(`Failed to save call status: ${errMsg}`);
+                            return;
+                        }
                     }
 
                     const row = document.querySelector(`tr[data-row-id="${alarmId}"]`);
@@ -514,57 +517,89 @@
                     return;
                 }
 
+                const formData = new FormData(form);
+                const statusSelect = form.querySelector('#nextStatusSelect');
+                const unitSelect = form.querySelector('#dispatchUnitSelect');
+
                 let nextStatus = activeButton.dataset.status;
                 let nextLabel = activeButton.dataset.label;
                 let nextAction = activeAction;
 
-                if (activeAction === 'verify') {
-                    const sel = document.getElementById('nextStatusSelect');
-                    nextStatus = sel ? sel.value : 'Confirmed Emergency';
-                    nextLabel = nextStatus === 'False Alarm' ? 'Log & Close' : 'Dispatch';
-                    nextAction = nextStatus === 'False Alarm' ? 'close-alarm' : 'dispatch';
+                if (activeAction === 'verify' && statusSelect) {
+                    nextStatus = statusSelect.value;
+                    if (nextStatus === 'Confirmed Emergency') {
+                        nextLabel = 'Dispatch';
+                        nextAction = 'dispatch';
+                    } else {
+                        nextLabel = 'Log & Close';
+                        nextAction = 'close-alarm';
+                    }
                 } else if (activeAction === 'dispatch') {
-                    nextStatus = 'On-Scene';
+                    nextStatus = 'Dispatched';
                     nextLabel = 'Update';
                     nextAction = 'update';
-                } else if (activeAction === 'update') {
-                    const sel = document.getElementById('nextStatusSelect');
-                    nextStatus = sel ? sel.value : 'On-Scene';
-                    nextLabel = nextStatus === 'Resolved' ? 'View Report' : 'Update';
-                    nextAction = nextStatus === 'Resolved' ? 'view-report' : 'update';
+                } else if (activeAction === 'update' && statusSelect) {
+                    nextStatus = statusSelect.value;
+                    if (nextStatus === 'Resolved') {
+                        nextLabel = 'View Report';
+                        nextAction = 'view-report';
+                    }
+                } else if (activeAction === 'close-alarm') {
+                    nextStatus = 'False Alarm';
+                    nextLabel = 'View Report';
+                    nextAction = 'view-report';
                 }
 
                 if (form.action) {
-                    const formData = new FormData(form);
-                    formData.set('status', nextStatus);
+                    const body = new URLSearchParams();
+                    for (const [key, value] of formData.entries()) {
+                        body.append(key, value);
+                    }
+                    if (!body.has('status') && nextStatus) {
+                        body.append('status', nextStatus);
+                    }
+
                     const res = await fetch(form.action, {
                         method: 'POST',
                         headers: {
                             'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
                             'X-Requested-With': 'XMLHttpRequest',
-                            'Accept': 'application/json'
+                            'Accept': 'application/json',
+                            'Content-Type': 'application/x-www-form-urlencoded'
                         },
-                        body: formData
+                        body: body.toString()
                     });
+
                     if (!res.ok) {
-                        alert('Failed to save update to the database.');
+                        const errText = await res.text();
+                        let errMsg = `HTTP ${res.status}`;
+                        try {
+                            const parsed = JSON.parse(errText);
+                            errMsg = parsed.message || errMsg;
+                        } catch (_) {
+                            if (errText) errMsg += `: ${errText.slice(0, 160)}`;
+                        }
+                        alert(`Failed to update alarm: ${errMsg}`);
                         return;
                     }
                 }
 
                 const row = activeButton.closest('tr');
-                const badge = row.querySelector('.status-badge');
-                badge.textContent = nextStatus;
-                badge.className = `status-badge px-3 py-1 rounded-full text-xs font-bold shadow-sm inline-block ${statusStyles[nextStatus] || 'bg-amber-500 text-black'}`;
+                if (row) {
+                    const badge = row.querySelector('.status-badge');
+                    if (badge) {
+                        badge.textContent = nextStatus;
+                        badge.className = `status-badge px-3 py-1 rounded-full text-xs font-bold shadow-sm inline-block ${statusStyles[nextStatus] || 'bg-amber-500 text-black'}`;
+                    }
+                }
 
                 activeButton.dataset.status = nextStatus;
-                activeButton.dataset.label = nextLabel;
                 activeButton.dataset.action = nextAction;
+                activeButton.dataset.label = nextLabel;
                 activeButton.textContent = nextLabel;
 
-                queueFeedback.textContent = `${activeButton.dataset.alarmId} updated to "${nextStatus}".`;
+                queueFeedback.textContent = `${activeButton.dataset.alarmId} updated to "${nextStatus}"${unitSelect ? ` (${unitSelect.value})` : ''}.`;
                 queueFeedback.classList.remove('hidden');
-
                 closeModal();
             });
         });

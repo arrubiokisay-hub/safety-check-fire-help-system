@@ -8,7 +8,7 @@
     <!-- Leaflet CSS for Map -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Montserrat', sans-serif, Arial; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Montserrat', 'Arial', sans-serif; }
         body { background-color: #121212; color: #ffffff; min-height: 100vh; display: flex; overflow-x: hidden; }
 
         .dashboard-container {
@@ -27,7 +27,6 @@
             flex-direction: column;
             justify-content: space-between;
             flex-shrink: 0;
-            padding-bottom: 20px;
             box-shadow: 4px 0 15px rgba(0, 0, 0, 0.5);
             z-index: 10;
         }
@@ -38,30 +37,39 @@
             display: flex;
             align-items: center;
             gap: 12px;
-            font-weight: 700;
-            font-size: 15px;
-            color: #331411;
+            font-weight: 800;
+            font-size: 14px;
+            color: #111111;
+            border-bottom: 1px solid #c5baba;
         }
 
-        .nav-list { list-style: none; margin-top: 10px; }
+        .nav-list { list-style: none; padding: 10px 0; }
+        .nav-item { position: relative; }
         .nav-item a {
             display: flex;
             align-items: center;
             gap: 14px;
-            padding: 14px 24px;
-            color: #222222;
+            padding: 14px 22px;
+            color: #111111;
             text-decoration: none;
             font-size: 14px;
             font-weight: 700;
+            transition: background 0.15s ease;
         }
+        .nav-item a:hover { background-color: rgba(0, 0, 0, 0.05); }
 
-        .nav-item.active { background-color: #b8b8b8; position: relative; }
-        .nav-item.active a { font-weight: 800; color: #000; }
+        .nav-item.active { background-color: #b8b8b8; }
+        .nav-item.active a { font-weight: 800; color: #000000; }
         .active-indicator { position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background-color: #cc2222; }
 
+        .sidebar-footer {
+            padding: 20px 22px;
+            border-top: 1px solid #c5c5c5;
+        }
+
         .logout-btn {
-            background: transparent; border: none; display: flex; align-items: center; gap: 14px;
-            padding: 14px 24px; color: #111; font-size: 15px; font-weight: 800; cursor: pointer; width: 100%; text-align: left;
+            background: transparent; border: none; display: flex; align-items: center; gap: 12px;
+            padding: 0; color: #111111; font-size: 15px; font-weight: 800; cursor: pointer; width: 100%; text-align: left;
         }
 
         .main-content {
@@ -183,78 +191,79 @@
 
         <aside class="sidebar">
             <div>
-                <div class="sidebar-header" style="background-color: #e5a49c;">
-                    <div style="width: 35px; height: 35px; border-radius: 50%; overflow: hidden; background: #e63900; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                <div class="sidebar-header">
+                    <div style="width: 34px; height: 34px; border-radius: 50%; overflow: hidden; background: #e63900; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
                         <img src="{{ asset('images/logo.png') }}" alt="Logo" style="width: 100%; height: 100%; object-fit: cover;">
                     </div>
-                    <span style="font-weight: 800; font-size: 14px; color: #111;">User Resident Module</span>
+                    <span>User Resident Module</span>
                 </div>
 
-                <ul class="nav-list" style="list-style: none; padding: 10px 0;">
-                    <li class="nav-item" style="position: relative; {{ request()->routeIs('dashboard') ? 'background-color: #b5b5b5;' : '' }}">
+                <ul class="nav-list">
+                    <li class="nav-item {{ request()->routeIs('dashboard') ? 'active' : '' }}">
                         @if(request()->routeIs('dashboard'))
-                            <div style="position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background-color: #cc2222;"></div>
+                            <div class="active-indicator"></div>
                         @endif
-                        <a href="{{ route('dashboard') }}" style="display: flex; align-items: center; gap: 14px; padding: 14px 22px; color: #111; text-decoration: none; font-weight: {{ request()->routeIs('dashboard') ? '800' : '700' }}; font-size: 14px;">
-                            <svg style="width: 18px; height: 18px; fill: currentColor;" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+                        <a href="{{ route('dashboard') }}">
+                            <svg style="width: 18px; height: 18px; fill: currentColor; flex-shrink: 0;" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
                             <span>Dashboard</span>
                         </a>
                     </li>
 
-                    <li class="nav-item" style="position: relative; {{ request()->routeIs('reports*') ? 'background-color: #b5b5b5;' : '' }}">
+                    <li class="nav-item {{ request()->routeIs('reports*') ? 'active' : '' }}">
                         @if(request()->routeIs('reports*'))
-                            <div style="position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background-color: #cc2222;"></div>
+                            <div class="active-indicator"></div>
                         @endif
-                        <a href="{{ route('reports') }}" style="display: flex; align-items: center; gap: 14px; padding: 14px 22px; color: #111; text-decoration: none; font-weight: {{ request()->routeIs('reports*') ? '800' : '700' }}; font-size: 14px;">
-                            <svg style="width: 18px; height: 18px; fill: currentColor;" viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>
+                        <a href="{{ route('reports') }}">
+                            <svg style="width: 18px; height: 18px; fill: currentColor; flex-shrink: 0;" viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>
                             <span>Reports</span>
                         </a>
                     </li>
 
-                    <li class="nav-item" style="position: relative; {{ request()->routeIs('profile*') ? 'background-color: #b5b5b5;' : '' }}">
+                    <li class="nav-item {{ request()->routeIs('profile*') ? 'active' : '' }}">
                         @if(request()->routeIs('profile*'))
-                            <div style="position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background-color: #cc2222;"></div>
+                            <div class="active-indicator"></div>
                         @endif
-                        <a href="{{ route('profile') }}" style="display: flex; align-items: center; gap: 14px; padding: 14px 22px; color: #111; text-decoration: none; font-weight: {{ request()->routeIs('profile*') ? '800' : '700' }}; font-size: 14px;">
-                            <svg style="width: 18px; height: 18px; fill: currentColor;" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                        <a href="{{ route('profile') }}">
+                            <svg style="width: 18px; height: 18px; fill: currentColor; flex-shrink: 0;" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
                             <span>My Profile</span>
                         </a>
                     </li>
 
-                    <li class="nav-item" style="position: relative; {{ request()->routeIs('emergency-contacts*') ? 'background-color: #b5b5b5;' : '' }}">
+                    <li class="nav-item {{ request()->routeIs('emergency-contacts*') ? 'active' : '' }}">
                         @if(request()->routeIs('emergency-contacts*'))
-                            <div style="position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background-color: #cc2222;"></div>
+                            <div class="active-indicator"></div>
                         @endif
-                        <a href="{{ route('emergency-contacts') }}" style="display: flex; align-items: center; gap: 14px; padding: 14px 22px; color: #111; text-decoration: none; font-weight: {{ request()->routeIs('emergency-contacts*') ? '800' : '700' }}; font-size: 14px;">
-                            <svg style="width: 18px; height: 18px; fill: currentColor;" viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+                        <a href="{{ route('emergency-contacts') }}">
+                            <svg style="width: 18px; height: 18px; fill: currentColor; flex-shrink: 0;" viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
                             <span>Emergency Contacts</span>
                         </a>
                     </li>
 
-                    <li class="nav-item" style="position: relative; {{ request()->routeIs('safety-status*') ? 'background-color: #b5b5b5;' : '' }}">
+                    <li class="nav-item {{ request()->routeIs('safety-status*') ? 'active' : '' }}">
                         @if(request()->routeIs('safety-status*'))
-                            <div style="position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background-color: #cc2222;"></div>
+                            <div class="active-indicator"></div>
                         @endif
-                        <a href="{{ route('safety-status') }}" style="display: flex; align-items: center; gap: 14px; padding: 14px 22px; color: #111; text-decoration: none; font-weight: {{ request()->routeIs('safety-status*') ? '800' : '700' }}; font-size: 14px;">
-                            <svg style="width: 18px; height: 18px; fill: currentColor;" viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg>
+                        <a href="{{ route('safety-status') }}">
+                            <svg style="width: 18px; height: 18px; fill: currentColor; flex-shrink: 0;" viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg>
                             <span>Safety Status</span>
                         </a>
                     </li>
 
-                    <li class="nav-item active" style="position: relative;">
+                    <li class="nav-item active">
                         <div class="active-indicator"></div>
-                        <a href="{{ route('mapping') }}" style="display: flex; align-items: center; gap: 14px; padding: 14px 22px; color: #111; text-decoration: none; font-weight: 800; font-size: 14px;">
-                            <svg style="width: 18px; height: 18px; fill: currentColor;" viewBox="0 0 24 24"><path d="M20.5 3l-.16.03L15 5.1 9 3 3.36 4.9c-.21.07-.36.25-.36.48V20.5c0 .28.22.5.5.5l.16-.03L9 18.9l6 2.1 5.64-1.9c.21-.07.36-.25.36-.48V3.5c0-.28-.22-.5-.5-.5zM15 19l-6-2.1V5l6 2.1v11.9z"/></svg>
+                        <a href="{{ route('mapping') }}">
+                            <svg style="width: 18px; height: 18px; fill: currentColor; flex-shrink: 0;" viewBox="0 0 24 24"><path d="M20.5 3l-.16.03L15 5.1 9 3 3.36 4.9c-.21.07-.36.25-.36.48V20.5c0 .28.22.5.5.5l.16-.03L9 18.9l6 2.1 5.64-1.9c.21-.07.36-.25.36-.48V3.5c0-.28-.22-.5-.5-.5zM15 19l-6-2.1V5l6 2.1v11.9z"/></svg>
                             <span>Navigation and Mapping</span>
                         </a>
                     </li>
                 </ul>
             </div>
 
-            <div style="padding: 15px 22px;">
+            <div class="sidebar-footer">
                 <form action="{{ route('logout') }}" method="POST">
                     @csrf
                     <button type="submit" class="logout-btn">
+                        <svg style="width: 18px; height: 18px; fill: currentColor; flex-shrink: 0;" viewBox="0 0 24 24"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg>
                         <span>Log Out</span>
                     </button>
                 </form>

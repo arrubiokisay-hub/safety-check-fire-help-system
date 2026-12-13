@@ -37,30 +37,33 @@
         }
 
         .sidebar {
-            width: 260px;
-            background: #dcdcdc;
+            width: 280px;
+            background: #d1d1d1;
+            color: #111111;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            box-shadow: 4px 0 10px rgba(0, 0, 0, 0.3);
-            z-index: 2;
+            flex-shrink: 0;
+            box-shadow: 4px 0 15px rgba(0, 0, 0, 0.5);
+            z-index: 10;
         }
 
         .sidebar-header {
-            background: #e5a49c;
-            padding: 15px 20px;
-            font-weight: bold;
-            color: #111;
+            background: #f3a397;
+            padding: 16px 20px;
+            font-weight: 800;
+            color: #111111;
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 12px;
             font-size: 14px;
-            border-bottom: 1px solid #ccc;
+            border-bottom: 1px solid #c5baba;
+            width: 100%;
         }
 
         .sidebar-logo {
-            width: 35px;
-            height: 35px;
+            width: 34px;
+            height: 34px;
             border-radius: 50%;
             overflow: hidden;
             background: #e63900;
@@ -79,7 +82,7 @@
         .sidebar-header span {
             font-weight: 800;
             font-size: 14px;
-            color: #111;
+            color: #111111;
         }
 
         .nav-list {
@@ -93,7 +96,7 @@
         }
 
         .nav-item.active {
-            background-color: #b5b5b5;
+            background-color: #b8b8b8;
         }
 
         .nav-active-bar {
@@ -110,7 +113,7 @@
             align-items: center;
             gap: 14px;
             padding: 14px 22px;
-            color: #111;
+            color: #111111;
             text-decoration: none;
             font-weight: 700;
             font-size: 14px;
@@ -119,10 +122,11 @@
 
         .nav-item.active a {
             font-weight: 800;
+            color: #000000;
         }
 
         .nav-item a:hover {
-            background-color: rgba(0, 0, 0, 0.08);
+            background-color: rgba(0, 0, 0, 0.05);
         }
 
         .nav-icon {
@@ -135,12 +139,13 @@
         .sidebar-footer {
             padding: 20px 22px;
             border-top: 1px solid #c5c5c5;
+            width: 100%;
         }
 
         .logout-btn {
             background: none;
             border: none;
-            color: #111;
+            color: #111111;
             font-size: 15px;
             font-weight: 800;
             cursor: pointer;

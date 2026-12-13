@@ -114,6 +114,12 @@
             transition: background 0.2s;
         }
 
+        .logout-btn svg {
+            width: 20px;
+            height: 20px;
+            flex-shrink: 0;
+        }
+
         .logout-btn:hover {
             background-color: rgba(153, 27, 27, 0.8);
         }
@@ -330,7 +336,10 @@
             <form action="{{ route('logout') }}" method="POST">
                 @csrf
                 <button type="submit" class="logout-btn">
-                    🚪 Log Out
+                    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+                    </svg>
+                    Log Out
                 </button>
             </form>
         </div>

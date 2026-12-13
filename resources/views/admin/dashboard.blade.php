@@ -16,7 +16,7 @@
                 extend: {
                     colors: {
                         bfp: {
-                            darkred: '#991B1B',
+                            darkred: '#992222',
                             red: '#B91C1C',
                             lightred: '#DC2626',
                             dark: '#262626',
@@ -27,7 +27,7 @@
                         }
                     },
                     fontFamily: {
-                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        sans: ['Arial', 'Inter', 'system-ui', 'sans-serif'],
                     },
                 }
             }
@@ -37,13 +37,14 @@
     <style type="text/tailwindcss">
         @layer utilities {
             .sidebar-link {
-                @apply flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-200;
+                @apply flex items-center gap-3 px-4 py-2.5 rounded-lg transition-all duration-200 text-white text-[13px] font-bold no-underline;
             }
             .sidebar-link:hover {
-                @apply bg-bfp-lightred/30;
+                background-color: rgba(153, 27, 27, 0.8);
             }
             .sidebar-link.active {
-                @apply bg-bfp-lightred/40 font-semibold;
+                background-color: #b91c1c;
+                box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
             }
             .stat-card {
                 @apply rounded-lg p-4 text-center shadow-md;
@@ -58,7 +59,7 @@
         body {
             background: linear-gradient(rgba(120, 20, 20, 0.15), rgba(80, 10, 10, 0.25)),
                         url('{{ asset('images/bg.jpg') }}') center/cover no-repeat fixed;
-            font-family: 'Inter', sans-serif;
+            font-family: Arial, sans-serif;
         }
         #incident-map {
             height: 340px;
@@ -67,63 +68,63 @@
     </style>
 </head>
 <body class="text-white min-h-screen">
-    <div class="flex">
+    <div class="flex min-h-screen">
 
-        <aside class="w-64 bg-bfp-darkred/90 min-h-screen shadow-xl flex flex-col justify-between">
+        <aside style="width: 260px; background-color: #992222; box-shadow: 4px 0 10px rgba(0,0,0,0.3);" class="min-h-screen flex flex-col justify-between py-[25px] shrink-0 relative z-[100] text-white">
             <div>
-                <div class="p-6 text-center border-b border-white/10">
-                    <div class="w-20 h-20 mx-auto mb-2 rounded-full bg-white/10 flex items-center justify-center overflow-hidden border-2 border-white/20">
-                        <img src="{{ asset('images/logo.png') }}" alt="BFP Logo" class="w-full h-full object-cover">
+                <div class="text-center px-5 pb-5 border-b border-white/15 mb-[15px]">
+                    <div style="width: 70px; height: 70px; margin: 0 auto 12px; border-radius: 50%; overflow: hidden; background: rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; border: 2px solid rgba(255,255,255,0.3);">
+                        <img src="{{ asset('images/logo.png') }}" alt="BFP Logo" style="width: 100%; height: 100%; object-fit: cover;">
                     </div>
-                    <h1 class="text-xl font-bold tracking-wider">ADMIN PANEL</h1>
+                    <h1 class="text-[16px] font-bold tracking-[1px]">ADMIN PANEL</h1>
                 </div>
 
-                <nav class="mt-6 px-3">
-                    <a href="{{ route('admin.dashboard') }}" class="sidebar-link {{ request()->routeIs('admin.dashboard') ? 'active bg-bfp-lightred/40' : '' }} mb-2">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+                <nav class="px-3 flex flex-col gap-[6px]">
+                    <a href="{{ route('admin.dashboard') }}" class="sidebar-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
+                        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
                         </svg>
                         Dashboard
                     </a>
-                    <a href="{{ route('admin.incident-log') }}" class="sidebar-link {{ request()->routeIs('admin.incident-log') ? 'active bg-bfp-lightred/40' : '' }} mb-2">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                    <a href="{{ route('admin.incident-log') }}" class="sidebar-link {{ request()->routeIs('admin.incident-log') ? 'active' : '' }}">
+                        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
                         </svg>
                         Incident Log
                     </a>
-                    <a href="{{ route('admin.personnel-status') }}" class="sidebar-link {{ request()->routeIs('admin.personnel-status') ? 'active bg-bfp-lightred/40' : '' }} mb-2">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                    <a href="{{ route('admin.personnel-status') }}" class="sidebar-link {{ request()->routeIs('admin.personnel-status') ? 'active' : '' }}">
+                        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
                         </svg>
                         Personnel Status
                     </a>
-                    <a href="{{ route('admin.resident-management') }}" class="sidebar-link {{ request()->routeIs('admin.resident-management') ? 'active bg-bfp-lightred/40' : '' }} mb-2">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
+                    <a href="{{ route('admin.resident-management') }}" class="sidebar-link {{ request()->routeIs('admin.resident-management') ? 'active' : '' }}">
+                        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
                         </svg>
                         Resident Management
                     </a>
-                    <a href="{{ route('admin.reports') }}" class="sidebar-link {{ request()->routeIs('admin.reports') ? 'active bg-bfp-lightred/40' : '' }} mb-2">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                    <a href="{{ route('admin.reports') }}" class="sidebar-link {{ request()->routeIs('admin.reports') ? 'active' : '' }}">
+                        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
                         </svg>
                         Reports
                     </a>
-                    <a href="{{ route('admin.sos-alarms') }}" class="sidebar-link {{ request()->routeIs('admin.sos-alarms') ? 'active bg-bfp-lightred/40' : '' }}">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                    <a href="{{ route('admin.sos-alarms') }}" class="sidebar-link {{ request()->routeIs('admin.sos-alarms') ? 'active' : '' }}">
+                        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
                         </svg>
                         SOS Alarm
                     </a>
                 </nav>
             </div>
 
-            <div class="p-6">
+            <div class="px-3">
                 <form action="{{ route('logout') }}" method="POST">
                     @csrf
-                    <button type="submit" class="sidebar-link text-white/80 hover:text-white w-full text-left bg-transparent border-none cursor-pointer">
-                        <svg class="w-5 h-5 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+                    <button type="submit" style="background: none; border: none;" class="flex items-center gap-3 px-4 py-3 text-[14px] font-bold text-white cursor-pointer w-full rounded-lg transition hover:bg-[#991b1b]/80 text-left">
+                        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
                         </svg>
                         Log Out
                     </button>

@@ -17,19 +17,26 @@ class AuthController extends Controller
 
     public function login(Request $request)
     {
-        $credentials = $request->validate([
-            'phone' => ['required'],
-            'password' => ['required'],
+        $request->validate([
+            'login' => ['required', 'string'],
+            'password' => ['required', 'string'],
         ]);
 
-        if (Auth::attempt(['phone' => $request->phone, 'password' => $request->password])) {
+        $loginValue = trim($request->input('login'));
+        $field = filter_var($loginValue, FILTER_VALIDATE_EMAIL) ? 'email' : 'phone';
+
+        if ($field === 'phone') {
+            $loginValue = preg_replace('/\D/', '', $loginValue);
+        }
+
+        if (Auth::attempt([$field => $loginValue, 'password' => $request->input('password')])) {
             $request->session()->regenerate();
             return redirect()->intended('/dashboard');
         }
 
         return back()->withErrors([
-            'phone' => 'The provided credentials do not match our records.',
-        ])->onlyInput('phone');
+            'login' => 'The provided credentials do not match our records.',
+        ])->onlyInput('login');
     }
 
     public function showRegisterForm()
@@ -39,19 +46,26 @@ class AuthController extends Controller
 
     public function authenticate(Request $request)
     {
-        $credentials = $request->validate([
-            'phone' => ['required', 'string'],
-            'password' => ['required'],
+        $request->validate([
+            'login' => ['required', 'string'],
+            'password' => ['required', 'string'],
         ]);
 
-        if (Auth::attempt(['phone' => $credentials['phone'], 'password' => $credentials['password']])) {
+        $loginValue = trim($request->input('login'));
+        $field = filter_var($loginValue, FILTER_VALIDATE_EMAIL) ? 'email' : 'phone';
+
+        if ($field === 'phone') {
+            $loginValue = preg_replace('/\D/', '', $loginValue);
+        }
+
+        if (Auth::attempt([$field => $loginValue, 'password' => $request->input('password')])) {
             $request->session()->regenerate();
             return redirect()->intended('/dashboard');
         }
 
         return back()->withErrors([
-            'phone' => 'The provided phone number or password does not match our records.',
-        ]);
+            'login' => 'The provided phone number, email, or password does not match our records.',
+        ])->onlyInput('login');
     }
 
     public function saveDraftLocation(Request $request)
