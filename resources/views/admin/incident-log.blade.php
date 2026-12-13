@@ -194,7 +194,7 @@
             border: none;
             background: rgba(245, 245, 245, 0.95);
             font-size: 12px;
-            color: #555;
+            color: #1e293b;
             box-shadow: 0 2px 4px rgba(0,0,0,0.1);
             outline: none;
         }
@@ -390,7 +390,7 @@
                             $statusVal = $incident->status ?? 'Pending';
                             $badgeClass = match ($statusVal) {
                                 'Dispatched' => 'badge-dispatched',
-                                'On Scene' => 'badge-onscene',
+                                'On Scene', 'On-Scene' => 'badge-onscene',
                                 'Contained' => 'badge-contained',
                                 'Resolved' => 'badge-resolved',
                                 'False Alarm' => 'badge-false',
@@ -406,7 +406,7 @@
                             <td>{{ $incident->asset ?? 'Unit 7' }}</td>
                             <td><span class="badge {{ $badgeClass }}">{{ $statusVal }}</span></td>
                             <td>
-                                <select class="action-select" onchange="updateIncidentStatus('{{ $sourceType }}', {{ $incident->id }}, this.value)">
+                                <select class="action-select" onchange="updateIncidentStatus('{{ $sourceType }}', {{ $incident->id }}, this.value, this)">
                                     <option value="" disabled selected>Update Status</option>
                                     <option value="Dispatched">Dispatched</option>
                                     <option value="On Scene">On Scene</option>
@@ -427,7 +427,7 @@
     </div>
 
     <script>
-        async function updateIncidentStatus(sourceType, id, newStatus) {
+        async function updateIncidentStatus(sourceType, id, newStatus, selectEl) {
             if (!newStatus) return;
 
             const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
@@ -435,24 +435,37 @@
                 ? `/admin/incident-log/safety/${id}/update-status`
                 : `/admin/incident-log/${id}/update-status`;
 
+            if (selectEl) selectEl.disabled = true;
+
             try {
                 const response = await fetch(url, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
                         'X-CSRF-TOKEN': csrfToken,
+                        'X-Requested-With': 'XMLHttpRequest',
                         'Accept': 'application/json'
                     },
                     body: JSON.stringify({ status: newStatus })
                 });
 
-                if (response.ok) {
+                const data = await response.json().catch(() => ({}));
+
+                if (response.ok && data.success !== false) {
                     window.location.reload();
                 } else {
-                    alert('Failed to update incident status.');
+                    alert(data.message || `Failed to update incident status (HTTP ${response.status}).`);
+                    if (selectEl) {
+                        selectEl.disabled = false;
+                        selectEl.selectedIndex = 0;
+                    }
                 }
             } catch (error) {
                 alert('Network error while updating incident status.');
+                if (selectEl) {
+                    selectEl.disabled = false;
+                    selectEl.selectedIndex = 0;
+                }
             }
         }
     </script>

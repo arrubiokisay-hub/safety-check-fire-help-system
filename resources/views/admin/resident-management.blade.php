@@ -239,23 +239,6 @@
             color: #334155;
         }
 
-        .btn-add-resident {
-            background: #e2e8f0;
-            color: #1e293b;
-            padding: 10px 16px;
-            border-radius: 6px;
-            font-size: 12px;
-            font-weight: bold;
-            border: 1px solid #cbd5e1;
-            cursor: pointer;
-            text-decoration: none;
-            transition: background 0.2s;
-        }
-
-        .btn-add-resident:hover {
-            background: #cbd5e1;
-        }
-
         .table-card {
             background: rgba(245, 245, 245, 0.95);
             border-radius: 8px;
@@ -320,6 +303,115 @@
         }
 
         .btn-view { background: #166534; }
+        .btn-view:hover { background: #15803d; }
+
+        /* Resident Profile Modal */
+        .profile-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(3px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            padding: 16px;
+        }
+
+        .profile-modal-backdrop.open {
+            display: flex;
+        }
+
+        .profile-modal-card {
+            background: #1e293b;
+            color: #f8fafc;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 10px;
+            width: 100%;
+            max-width: 440px;
+            overflow: hidden;
+            box-shadow: 0 20px 35px rgba(0, 0, 0, 0.45);
+        }
+
+        .profile-modal-header {
+            background: #992222;
+            color: #ffffff;
+            padding: 14px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .profile-modal-header h3 {
+            font-size: 15px;
+            font-weight: bold;
+        }
+
+        .profile-modal-close {
+            background: none;
+            border: none;
+            color: #ffffff;
+            font-size: 20px;
+            line-height: 1;
+            cursor: pointer;
+        }
+
+        .profile-modal-body {
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            font-size: 12px;
+        }
+
+        .profile-field {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .profile-field:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .profile-label {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #94a3b8;
+            font-weight: bold;
+        }
+
+        .profile-value {
+            color: #f1f5f9;
+            font-size: 12px;
+            word-break: break-word;
+        }
+
+        .profile-modal-footer {
+            padding: 12px 18px;
+            background: #0f172a;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .btn-modal-close {
+            background: #b91c1c;
+            color: #ffffff;
+            border: none;
+            border-radius: 6px;
+            padding: 7px 16px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .btn-modal-close:hover {
+            background: #dc2626;
+        }
     </style>
 </head>
 <body>
@@ -410,8 +502,6 @@
                     <option value="Active" {{ request('status') == 'Active' ? 'selected' : '' }}>Active</option>
                     <option value="Inactive" {{ request('status') == 'Inactive' ? 'selected' : '' }}>Inactive</option>
                 </select>
-
-                <a href="#" class="btn-add-resident">Add Residents</a>
             </form>
         </div>
 
@@ -444,6 +534,12 @@
                                 ?? optional($resident->user)->contact
                                 ?? ($userPhonesByName[$resident->name] ?? null)
                                 ?? 'N/A';
+
+                            $isHighRisk = ($resident->evac_assistance ?? '') === 'High Risk' || ($resident->risk_level ?? '') === 'High Risk';
+                            $evacText = $resident->evac_assistance ?? ($isHighRisk ? 'High Risk Assistance Needed' : 'Standard Evacuation');
+                            $specialNeedsText = !empty($resident->special_needs)
+                                ? (is_string($resident->special_needs) ? $resident->special_needs : 'Yes')
+                                : 'None';
                         @endphp
                         <tr>
                             <td style="font-weight: bold;">{{ $resident->name }}</td>
@@ -451,7 +547,19 @@
                             <td>{{ $contactNumber }}</td>
                             <td>{{ $resident->household_members ?? 1 }}</td>
                             <td>
-                                <a href="#" class="btn-action btn-view">View</a>
+                                <button
+                                    type="button"
+                                    class="btn-action btn-view view-resident-btn"
+                                    data-name="{{ $resident->name ?? 'Resident' }}"
+                                    data-address="{{ $resident->address ?? 'Surigao City' }}"
+                                    data-contact="{{ $contactNumber }}"
+                                    data-household="{{ $resident->household_members ?? 1 }}"
+                                    data-evac="{{ $evacText }}"
+                                    data-special-needs="{{ $specialNeedsText }}"
+                                    data-status="{{ $resident->status ?? 'Active' }}"
+                                >
+                                    View
+                                </button>
                             </td>
                             <td>
                                 @if($resident->status == 'Active')
@@ -461,7 +569,7 @@
                                 @endif
                             </td>
                             <td>
-                                @if($resident->evac_assistance == 'High Risk' || ($resident->risk_level ?? '') == 'High Risk')
+                                @if($isHighRisk)
                                     <span class="badge badge-risk">High Risk</span>
                                 @else
                                     <span class="badge badge-none">None</span>
@@ -477,6 +585,83 @@
             </table>
         </div>
     </div>
+
+    <!-- Resident Profile Modal -->
+    <div id="residentProfileModal" class="profile-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="residentProfileTitle">
+        <div class="profile-modal-card">
+            <div class="profile-modal-header">
+                <h3 id="residentProfileTitle">Resident Profile</h3>
+                <button type="button" id="closeResidentProfileX" class="profile-modal-close" aria-label="Close">&times;</button>
+            </div>
+            <div class="profile-modal-body">
+                <div class="profile-field">
+                    <span class="profile-label">Resident Name</span>
+                    <span id="rpName" class="profile-value" style="font-weight: bold;"></span>
+                </div>
+                <div class="profile-field">
+                    <span class="profile-label">Address</span>
+                    <span id="rpAddress" class="profile-value"></span>
+                </div>
+                <div class="profile-field">
+                    <span class="profile-label">Contact Number</span>
+                    <span id="rpContact" class="profile-value"></span>
+                </div>
+                <div class="profile-field">
+                    <span class="profile-label">Household Members</span>
+                    <span id="rpHousehold" class="profile-value"></span>
+                </div>
+                <div class="profile-field">
+                    <span class="profile-label">Evacuation Assistance</span>
+                    <span id="rpEvac" class="profile-value"></span>
+                </div>
+                <div class="profile-field">
+                    <span class="profile-label">Special Needs</span>
+                    <span id="rpSpecialNeeds" class="profile-value"></span>
+                </div>
+                <div class="profile-field">
+                    <span class="profile-label">Status</span>
+                    <span id="rpStatus" class="profile-value"></span>
+                </div>
+            </div>
+            <div class="profile-modal-footer">
+                <button type="button" id="closeResidentProfileBtn" class="btn-modal-close">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const modal = document.getElementById('residentProfileModal');
+            const closeBtn = document.getElementById('closeResidentProfileBtn');
+            const closeX = document.getElementById('closeResidentProfileX');
+
+            function closeModal() {
+                modal.classList.remove('open');
+            }
+
+            document.querySelectorAll('.view-resident-btn').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    document.getElementById('rpName').textContent = this.dataset.name || 'Resident';
+                    document.getElementById('rpAddress').textContent = this.dataset.address || 'Surigao City';
+                    document.getElementById('rpContact').textContent = this.dataset.contact || 'N/A';
+                    document.getElementById('rpHousehold').textContent = this.dataset.household || '1';
+                    document.getElementById('rpEvac').textContent = this.dataset.evac || 'Standard Evacuation';
+                    document.getElementById('rpSpecialNeeds').textContent = this.dataset.specialNeeds || 'None';
+                    document.getElementById('rpStatus').textContent = this.dataset.status || 'Active';
+
+                    modal.classList.add('open');
+                });
+            });
+
+            closeBtn.addEventListener('click', closeModal);
+            closeX.addEventListener('click', closeModal);
+            modal.addEventListener('click', function (e) {
+                if (e.target === modal) {
+                    closeModal();
+                }
+            });
+        });
+    </script>
 
 </body>
 </html>

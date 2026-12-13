@@ -40,7 +40,13 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/admin/resident-management', [DashboardController::class, 'residentManagement'])->name('admin.resident-management');
     Route::get('/admin/reports', [DashboardController::class, 'reportsIndex'])->name('admin.reports');
     Route::get('/admin/sos-alarms', [DashboardController::class, 'sosAlarmsIndex'])->name('admin.sos-alarms');
-});
+    Route::post('/admin/sos-alarms/{id}/action', [DashboardController::class, 'updateSosAlarmAction'])->name('admin.sos-alarms.action');
+    Route::post('/admin/personnel-status', [DashboardController::class, 'storePersonnel'])
+    ->name('admin.personnel-status.store');
+    Route::put('/admin/personnel-status/{id}', [DashboardController::class, 'updatePersonnel'])
+    ->name('admin.personnel-status.update');
+    Route::post('/admin/dashboard/broadcast', [DashboardController::class, 'sendBroadcast'])->name('admin.dashboard.broadcast');
+    });
 
 Route::middleware(['auth'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');

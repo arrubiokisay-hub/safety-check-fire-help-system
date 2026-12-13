@@ -311,7 +311,7 @@
                     </div>
                 @endif
 
-                <form action="{{ route('safety-status.store') }}" method="POST" enctype="multipart/form-data">
+                <form id="safetyStatusForm" action="{{ route('safety-status.store') }}" method="POST" enctype="multipart/form-data">
                     @csrf
                     <input type="hidden" name="status_type" id="statusTypeInput" value="{{ old('status_type', 'SAFE') }}">
 
@@ -348,11 +348,11 @@
                         <div class="form-group">
                             <label class="form-label">Attach Precise Fire-Help Visual Media (Photos/Videos — up to 3 files)</label>
                             <div class="upload-container">
-                                <label class="upload-box">
+                                <label for="mediaInput" class="upload-box">
                                     <i class="fa-solid fa-camera"></i>
                                     <span>Attach Visual Media (JPG, PNG, WEBP, MP4, MOV)</span>
-                                    <input type="file" name="media[]" id="mediaInput" accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime" multiple style="display: none;" onchange="previewFiles(this)">
                                 </label>
+                                <input type="file" name="media[]" id="mediaInput" accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime" multiple style="display: none;" onchange="previewFiles(this)">
 
                                 @for ($i = 0; $i < 3; $i++)
                                     <div class="preview-thumb-box" id="thumb-slot-{{ $i }}" style="display: none;">
@@ -409,21 +409,28 @@
                         accumulatedFiles.push(input.files[i]);
                     }
                 }
-                updateFormFilesAndRender();
+                syncFileInput();
+                renderPreviews();
             }
             input.value = '';
         }
 
         function removePhoto(index) {
             accumulatedFiles.splice(index, 1);
-            updateFormFilesAndRender();
+            syncFileInput();
+            renderPreviews();
         }
 
-        function updateFormFilesAndRender() {
-            const dataTransfer = new DataTransfer();
-            accumulatedFiles.forEach(file => dataTransfer.items.add(file));
-            document.getElementById('mediaInput').files = dataTransfer.files;
+        function syncFileInput() {
+            const input = document.getElementById('mediaInput');
+            if (typeof DataTransfer !== 'undefined') {
+                const dataTransfer = new DataTransfer();
+                accumulatedFiles.forEach(file => dataTransfer.items.add(file));
+                input.files = dataTransfer.files;
+            }
+        }
 
+        function renderPreviews() {
             for (let i = 0; i < 3; i++) {
                 document.getElementById('thumb-slot-' + i).style.display = 'none';
                 document.getElementById('media-preview-content-' + i).innerHTML = '';
@@ -444,6 +451,30 @@
                 reader.readAsDataURL(file);
             });
         }
+
+        // Fallback if browser blocks programmatic FileList assignment on <input type="file">
+        document.getElementById('safetyStatusForm').addEventListener('submit', async function (e) {
+            const input = document.getElementById('mediaInput');
+            if (accumulatedFiles.length > 0 && (!input.files || input.files.length === 0)) {
+                e.preventDefault();
+                const formData = new FormData(this);
+                formData.delete('media[]');
+                accumulatedFiles.forEach(file => formData.append('media[]', file));
+
+                const response = await fetch(this.action, {
+                    method: 'POST',
+                    body: formData,
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                    redirect: 'follow'
+                });
+
+                if (response.redirected) {
+                    window.location.href = response.url;
+                } else {
+                    window.location.reload();
+                }
+            }
+        });
     </script>
 </body>
 </html>

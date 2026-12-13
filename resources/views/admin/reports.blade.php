@@ -189,11 +189,7 @@
         <div class="flex flex-wrap items-center justify-between gap-4">
             <h1 class="text-xl font-bold tracking-wide text-gray-100">Reports and Official Records</h1>
 
-            <select id="adminReportFilter" onchange="filterAdminReports()" class="bg-gray-900/90 text-white border border-white/20 rounded-lg px-3 py-2 text-sm outline-none">
-                <option value="ALL">All Submissions</option>
-                <option value="HELP">HELP Requests</option>
-                <option value="SAFE">SAFE Status</option>
-            </select>
+        
         </div>
 
         <!-- Summary Counts -->
@@ -215,7 +211,7 @@
         <!-- Submitted Resident Safety Reports -->
         <div class="bg-black/50 backdrop-blur-md border border-white/10 rounded-xl p-6 shadow-xl space-y-4">
             <h2 class="text-lg font-semibold text-gray-100 border-b border-white/10 pb-2">
-                Submitted Resident Safety Reports ({{ method_exists($reports, 'total') ? $reports->total() : $reports->count() }})
+                Submitted Resident Safety Reports (<span id="adminReportsCount">{{ method_exists($reports, 'total') ? $reports->total() : $reports->count() }}</span>)
             </h2>
 
             <div class="space-y-4" id="adminReportsList">
@@ -271,7 +267,7 @@
                             </div>
 
                             <div class="flex items-center gap-2">
-                                <span class="px-3 py-1 rounded-full text-xs font-bold uppercase {{ $type === 'SAFE' ? 'bg-emerald-600 text-white' : 'bg-red-600 text-white' }}">
+                                <span class="px-3 py-1 rounded-full text-xs font-bold uppercase {{ $type === 'SAFE' ? 'bg-emerald-600 text-white' : ($type === 'HELP' ? 'bg-red-600 text-white' : 'bg-amber-600 text-white') }}">
                                     {{ $type }}
                                 </span>
                             </div>
@@ -309,10 +305,14 @@
                         </div>
                     </div>
                 @empty
-                    <div class="text-center py-8 text-gray-300 text-sm">
+                    <div id="adminReportsEmpty" class="text-center py-8 text-gray-300 text-sm">
                         No resident safety reports found in the database yet.
                     </div>
                 @endforelse
+            </div>
+
+            <div id="adminReportsFilterEmpty" class="hidden text-center py-6 text-gray-300 text-sm">
+                No matching submissions for the selected filter.
             </div>
 
             @if(method_exists($reports, 'links'))
@@ -376,11 +376,33 @@
 
     <script>
         function filterAdminReports() {
-            const filter = document.getElementById('adminReportFilter').value;
-            document.querySelectorAll('#adminReportsList .admin-report-item').forEach(item => {
-                const itemType = item.getAttribute('data-type');
-                item.style.display = (filter === 'ALL' || itemType === filter) ? '' : 'none';
+            const selectEl = document.getElementById('adminReportFilter');
+            if (!selectEl) return;
+
+            const filter = selectEl.value.toUpperCase();
+            const items = document.querySelectorAll('#adminReportsList .admin-report-item');
+            let visibleCount = 0;
+
+            items.forEach(item => {
+                const itemType = (item.getAttribute('data-type') || '').toUpperCase();
+                const matches =
+                    filter === 'ALL' ||
+                    itemType === filter ||
+                    (filter === 'PENDING' && !['SAFE', 'HELP'].includes(itemType));
+
+                item.style.setProperty('display', matches ? '' : 'none', 'important');
+                if (matches) visibleCount++;
             });
+
+            const countEl = document.getElementById('adminReportsCount');
+            if (countEl) {
+                countEl.textContent = visibleCount;
+            }
+
+            const filterEmptyEl = document.getElementById('adminReportsFilterEmpty');
+            if (filterEmptyEl && items.length > 0) {
+                filterEmptyEl.classList.toggle('hidden', visibleCount > 0);
+            }
         }
 
         function escapeHtml(text) {
@@ -433,6 +455,13 @@
                 closeAdminReportModal();
             }
         }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const selectEl = document.getElementById('adminReportFilter');
+            if (selectEl) {
+                selectEl.addEventListener('change', filterAdminReports);
+            }
+        });
 
         document.addEventListener('keydown', function (event) {
             if (event.key === 'Escape') {

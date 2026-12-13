@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>BFP Admin Panel — Dashboard</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -146,18 +147,19 @@
                 <div class="bg-bfp-card/95 text-gray-900 rounded-lg p-5 shadow-lg md:col-span-2">
                     <h3 class="font-bold text-sm tracking-wider uppercase text-gray-800 mb-3">EMERGENCY BROADCAST</h3>
                     <div class="space-y-3">
-                        <button type="button" class="btn-alert bg-bfp-red text-white hover:bg-bfp-lightred">
+                        <button type="button" onclick="openBroadcastModal('push')" class="btn-alert bg-bfp-red text-white hover:bg-bfp-lightred cursor-pointer">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
                             </svg>
                             Broadcast Alert (Push Notification)
                         </button>
-                        <button type="button" class="btn-alert bg-bfp-red text-white hover:bg-bfp-lightred">
+                        <button type="button" onclick="openBroadcastModal('sms')" class="btn-alert bg-bfp-red text-white hover:bg-bfp-lightred cursor-pointer">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
                             </svg>
                             Push SMS Blast
                         </button>
+                        <p id="broadcastFeedback" class="hidden text-xs font-bold text-emerald-700 pt-1"></p>
                     </div>
                 </div>
             </div>
@@ -166,7 +168,7 @@
                 <div class="lg:col-span-2 bg-bfp-card/95 text-gray-900 rounded-lg p-5 shadow-lg">
                     <h3 class="font-bold text-sm tracking-wider uppercase text-gray-800 mb-3">Active Incidents Map</h3>
                     <div id="incident-map" class="w-full"></div>
-                    <button type="button" onclick="openHydrantModal()" class="mt-3 w-full bg-bfp-red text-white py-2.5 rounded-md font-bold hover:bg-bfp-lightred transition shadow">
+                    <button type="button" onclick="openHydrantModal()" class="mt-3 w-full bg-bfp-red text-white py-2.5 rounded-md font-bold hover:bg-bfp-lightred transition shadow cursor-pointer">
                         View Map & Hydrants
                     </button>
                 </div>
@@ -220,6 +222,38 @@
         </main>
     </div>
 
+    <div id="broadcastModal" class="fixed inset-0 z-[9999] flex items-center justify-center bg-black/70 backdrop-blur-sm hidden p-4">
+        <div class="bg-gray-200 text-gray-900 rounded-xl w-full max-w-md overflow-hidden shadow-2xl border border-gray-400">
+            <div class="px-6 py-4 bg-bfp-darkred text-white flex items-center justify-between">
+                <h3 id="broadcastModalTitle" class="text-base font-bold">Send Emergency Broadcast</h3>
+                <button type="button" onclick="closeBroadcastModal()" class="text-white/80 hover:text-white text-xl leading-none cursor-pointer">&times;</button>
+            </div>
+
+            <form id="broadcastForm" class="p-6 space-y-4">
+                <input type="hidden" id="broadcastChannel" name="channel" value="push">
+
+                <div>
+                    <label class="block text-xs font-bold uppercase text-gray-700 mb-1">Target Area</label>
+                    <input type="text" id="broadcastArea" name="area" value="Barangay Canlanipa, Surigao City" class="w-full rounded-lg border border-gray-400 bg-white px-3 py-2 text-sm text-gray-900">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold uppercase text-gray-700 mb-1">Alert Message</label>
+                    <textarea id="broadcastMessage" name="message" rows="3" required placeholder="Enter emergency instructions for residents..." class="w-full rounded-lg border border-gray-400 bg-white px-3 py-2 text-sm text-gray-900"></textarea>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeBroadcastModal()" class="px-4 py-2 rounded-lg bg-gray-400 hover:bg-gray-500 text-gray-900 text-xs font-bold cursor-pointer">
+                        Cancel
+                    </button>
+                    <button type="submit" class="px-5 py-2 rounded-lg bg-bfp-red hover:bg-bfp-lightred text-white text-xs font-bold cursor-pointer">
+                        Send Now
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <div id="hydrantModal" class="fixed inset-0 z-[9999] flex items-center justify-center bg-black/70 backdrop-blur-sm hidden">
         <div class="bg-gray-200 text-gray-900 rounded-xl w-[650px] max-w-[95vw] overflow-hidden shadow-2xl border border-gray-400">
             <div class="px-6 py-4 bg-gray-300 border-b border-gray-400">
@@ -236,7 +270,7 @@
                     <span class="w-3 h-3 bg-red-600 rounded-full inline-block animate-pulse"></span>
                     Select Hydrant for Dispatch
                 </div>
-                <button type="button" onclick="closeHydrantModal()" class="px-6 py-2 bg-bfp-red text-white text-xs font-bold rounded-lg hover:bg-bfp-lightred transition shadow">
+                <button type="button" onclick="closeHydrantModal()" class="px-6 py-2 bg-bfp-red text-white text-xs font-bold rounded-lg hover:bg-bfp-lightred transition shadow cursor-pointer">
                     Back
                 </button>
             </div>
@@ -287,7 +321,53 @@
                     }
                 }
             });
+
+            document.getElementById('broadcastForm').addEventListener('submit', async function (e) {
+                e.preventDefault();
+
+                const payload = {
+                    channel: document.getElementById('broadcastChannel').value,
+                    area: document.getElementById('broadcastArea').value,
+                    message: document.getElementById('broadcastMessage').value
+                };
+
+                const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || '{{ csrf_token() }}';
+
+                const res = await fetch("{{ route('admin.dashboard.broadcast') }}", {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': csrfToken,
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok || !data.success) {
+                    alert(data.message || 'Could not send broadcast.');
+                    return;
+                }
+
+                const feedback = document.getElementById('broadcastFeedback');
+                feedback.textContent = data.message;
+                feedback.classList.remove('hidden');
+                closeBroadcastModal();
+            });
         });
+
+        function openBroadcastModal(channel) {
+            document.getElementById('broadcastChannel').value = channel;
+            document.getElementById('broadcastModalTitle').textContent =
+                channel === 'sms' ? 'Send Push SMS Blast' : 'Send Broadcast Alert (Push Notification)';
+            document.getElementById('broadcastMessage').value = '';
+            document.getElementById('broadcastModal').classList.remove('hidden');
+        }
+
+        function closeBroadcastModal() {
+            document.getElementById('broadcastModal').classList.add('hidden');
+        }
 
         function openHydrantModal() {
             const modal = document.getElementById('hydrantModal');
@@ -323,4 +403,3 @@
     </script>
 </body>
 </html>
-```[cite: 10]

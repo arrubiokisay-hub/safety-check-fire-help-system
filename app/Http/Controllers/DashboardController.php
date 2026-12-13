@@ -8,6 +8,7 @@ use App\Models\SafetyReport;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 
@@ -23,7 +24,7 @@ class DashboardController extends Controller
         $totalSafeResidents = SafetyReport::where('status_type', 'SAFE')->count();
 
         $activeFires = SafetyReport::where('status_type', 'HELP')->count()
-            + EmergencyReport::whereIn('status', ['Pending', 'Dispatched', 'On Scene', 'Contained'])->count();
+            + EmergencyReport::whereIn('status', ['Pending', 'Dispatched', 'On Scene', 'On-Scene', 'On-Going', 'Under Investigation', 'Contained'])->count();
 
         $totalAlertsReceived = SafetyReport::count() + EmergencyReport::count();
 
@@ -140,6 +141,7 @@ class DashboardController extends Controller
     public function incidentLog(Request $request)
     {
         $search = trim((string) $request->input('search', ''));
+        $hasSafetyStatus = Schema::hasColumn('safety_reports', 'status');
 
         $emergencyItems = EmergencyReport::with('user')->get()->map(function ($item) {
             return (object) [
@@ -155,8 +157,10 @@ class DashboardController extends Controller
             ];
         });
 
-        $safetyItems = SafetyReport::latest()->get()->map(function ($report) {
+        $safetyItems = SafetyReport::latest()->get()->map(function ($report) use ($hasSafetyStatus) {
             $isHelp = strtoupper((string) $report->status_type) === 'HELP';
+            $defaultStatus = $isHelp ? 'Pending' : 'Resolved';
+            $status = ($hasSafetyStatus && !empty($report->status)) ? $report->status : $defaultStatus;
 
             return (object) [
                 'id' => $report->id,
@@ -167,7 +171,7 @@ class DashboardController extends Controller
                 'details' => $report->details ?? $report->message ?? '',
                 'location' => $report->address ?? $report->location ?? 'Barangay Canlanipa',
                 'asset' => 'Resident Hub',
-                'status' => $isHelp ? 'Pending' : 'Resolved',
+                'status' => $status,
             ];
         });
 
@@ -195,13 +199,15 @@ class DashboardController extends Controller
         );
 
         $totalLogs = EmergencyReport::count() + SafetyReport::count();
-        $activeDispatched = EmergencyReport::where('status', 'Dispatched')->count();
+        $activeDispatched = EmergencyReport::where('status', 'Dispatched')->count()
+            + ($hasSafetyStatus ? SafetyReport::where('status', 'Dispatched')->count() : 0);
 
         $manilaToday = now('Asia/Manila')->toDateString();
         $receivedToday = SafetyReport::whereDate('created_at', $manilaToday)->count()
             + EmergencyReport::whereDate('created_at', $manilaToday)->count();
 
-        $falseAlarms = EmergencyReport::where('status', 'False Alarm')->count();
+        $falseAlarms = EmergencyReport::where('status', 'False Alarm')->count()
+            + ($hasSafetyStatus ? SafetyReport::where('status', 'False Alarm')->count() : 0);
 
         return view('admin.incident-log', compact(
             'incidents',
@@ -261,21 +267,56 @@ class DashboardController extends Controller
 
     public function personnelStatus(Request $request)
     {
-        $query = User::where('role', '!=', 'user');
-        if ($request->has('search') && $request->search != '') {
-            $search = $request->search;
+        $baseQuery = User::query()
+            ->whereNotNull('role')
+            ->where('role', '!=', '')
+            ->whereNotIn('role', ['user', 'resident']);
+
+        $query = (clone $baseQuery);
+
+        if ($request->filled('search')) {
+            $search = trim($request->search);
             $query->where('name', 'like', "%{$search}%");
         }
-        if ($request->has('status') && $request->status != '' && $request->status != 'All Status') {
+
+        if ($request->filled('status') && $request->status !== 'All Status') {
             $query->where('status', $request->status);
         }
-        $personnel = $query->latest()->paginate(10)->appends($request->all());
-        $availableCount = User::where('role', '!=', 'user')->where('status', 'Available')->count();
-        $onDutyCount = User::where('role', '!=', 'user')->where('status', 'On-Duty')->count();
-        $offlineCount = User::where('role', '!=', 'user')->where('status', 'Offline')->count();
-        $pendingCount = User::where('role', '!=', 'user')->where('status', 'Pending')->count();
 
-        return view('admin.personnel-status', compact('personnel', 'availableCount', 'onDutyCount', 'offlineCount', 'pendingCount'));
+        $personnel = $query->latest()->paginate(10)->appends($request->all());
+
+        $availableCount = (clone $baseQuery)->where('status', 'Available')->count();
+        $onDutyCount = (clone $baseQuery)->where('status', 'On-Duty')->count();
+        $offlineCount = (clone $baseQuery)->where('status', 'Offline')->count();
+        $pendingCount = (clone $baseQuery)->where('status', 'Pending')->count();
+
+        return view('admin.personnel-status', compact(
+            'personnel',
+            'availableCount',
+            'onDutyCount',
+            'offlineCount',
+            'pendingCount'
+        ));
+    }
+
+    public function updatePersonnel(Request $request, $id)
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'role' => 'required|string|max:100',
+            'status' => 'required|string|in:Available,On-Duty,Offline,Pending,Active',
+        ]);
+
+        $person = User::findOrFail($id);
+        $person->update([
+            'name' => $validated['name'],
+            'role' => $validated['role'],
+            'status' => $validated['status'],
+        ]);
+
+        return redirect()
+            ->route('admin.personnel-status')
+            ->with('success', 'Personnel details updated successfully.');
     }
 
     public function residentManagement(Request $request)
@@ -293,7 +334,6 @@ class DashboardController extends Controller
 
         $residents = $query->get();
 
-        // Exact counts from MySQL database (zero fallbacks)
         $totalHouseholds = Resident::count();
         $totalResidents = Resident::sum('household_members') ?: Resident::count();
         $specialNeedsCount = Resident::where('special_needs', 1)->orWhere('special_needs', true)->count();
@@ -326,10 +366,100 @@ class DashboardController extends Controller
 
     public function sosAlarmsIndex(Request $request)
     {
-        $alarms = EmergencyReport::latest()->paginate(10);
+        $alarms = EmergencyReport::with('user')->latest()->paginate(10);
 
         return view('admin.sos-alarms', compact('alarms'));
     }
+
+    public function updateSosAlarmAction(Request $request, $id)
+{
+    $validated = $request->validate([
+        'status' => 'required|string|in:Pending Verification,Confirmed Emergency,Dispatched,On-Scene,On Scene,On-Going,Under Investigation,Resolved,False Alarm',
+        'notes' => 'nullable|string|max:1000',
+        'remarks' => 'nullable|string|max:1000',
+        'unit_id' => 'nullable|string|max:100',
+    ]);
+
+    try {
+        $alarm = EmergencyReport::with('user')->findOrFail($id);
+
+        $newStatus = $validated['status'] === 'On Scene' ? 'On-Scene' : $validated['status'];
+        $alarm->status = $newStatus;
+
+        $notes = $validated['notes'] ?? null;
+        $remarks = $validated['remarks'] ?? null;
+        $unitId = $validated['unit_id'] ?? null;
+
+        $extraNote = $notes ?: ($remarks ?: ($unitId ? "Assigned Unit: {$unitId}" : null));
+        if ($extraNote) {
+            $prefix = $alarm->details ? $alarm->details . ' | ' : '';
+            $alarm->details = $prefix . $extraNote;
+        }
+
+        $alarm->save();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'SOS alarm updated successfully.',
+            'status' => $alarm->status,
+        ]);
+    } catch (\Throwable $e) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Database error: ' . $e->getMessage(),
+        ], 500);
+    }
+}
+
+    public function storePersonnel(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|max:255|unique:users,email',
+            'phone' => 'nullable|string|max:50',
+            'role' => 'required|string|max:100',
+            'status' => 'required|string|in:Available,On-Duty,Offline,Pending',
+            'password' => 'required|string|min:8|confirmed',
+        ]);
+
+        $payload = [
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'role' => $validated['role'],
+            'status' => $validated['status'],
+            'password' => Hash::make($validated['password']),
+        ];
+
+        if (Schema::hasColumn('users', 'phone')) {
+            $payload['phone'] = $validated['phone'] ?? 'N/A';
+        }
+
+        User::create($payload);
+
+        return redirect()
+            ->route('admin.personnel-status')
+            ->with('success', 'Personnel account added successfully.');
+    }
+
+    public function sendBroadcast(Request $request)
+{
+    $validated = $request->validate([
+        'channel' => 'required|string|in:push,sms',
+        'area' => 'nullable|string|max:150',
+        'message' => 'required|string|max:500',
+    ]);
+
+    $channelLabel = $validated['channel'] === 'sms' ? 'SMS Blast' : 'Push Notification';
+    $area = $validated['area'] ?: 'Surigao / Caraga Region';
+    $sender = auth()->check() ? auth()->user()->name : 'Admin';
+
+    Log::alert("🚨 EMERGENCY {$channelLabel} by [{$sender}] to [{$area}]: {$validated['message']}");
+
+    return response()->json([
+        'success' => true,
+        'message' => "{$channelLabel} sent to {$area}.",
+    ]);
+}
 
     public function updateSafetyReportStatus(Request $request, $id)
     {
